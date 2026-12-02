@@ -293,6 +293,101 @@ Closing it takes the fragment back off: the entry the link pushed is spent with
 `history.back()`, so the next press does not reopen what was just closed. A modal opened by
 a button does not touch the URL at all — the link is the thing that puts it there.
 
+## In the page, not over it
+
+A dialog that `show()` or the `open` attribute opens is not a modal. It stays in the page:
+there is no backdrop, no stack and no scroll lock, and the reader can still use the page.
+The element still animates the dialog in and out. A `<form method="dialog">` still closes
+it and puts the button's `value` in `returnValue`.
+
+A cookie banner is the usual case. The question waits in a corner, and the reader can
+continue to read.
+
+<!-- demo modal style="--code-preview-height:385px" -->
+
+```html
+<modal-elemental closedby="none" class="banner">
+  <dialog id="cookies" open>
+    <h2>Cookies</h2>
+    <p>With your permission, we count visits. If you refuse, the site works the same.</p>
+    <form method="dialog">
+      <button type="submit" value="accept">Accept</button>
+      <button type="submit" value="refuse">Refuse</button>
+    </form>
+  </dialog>
+</modal-elemental>
+
+<p>Your answer: <output>none yet</output></p>
+<button type="button" class="change">Change your answer</button>
+```
+
+```css demo
+/* room for the dialog: the preview frame is measured from the sample, and a fixed box takes no room in it */
+body { min-block-size: 22rem; }
+
+.banner {
+  --modal-elemental-max-width: 20rem;
+  --modal-elemental-padding: 0;
+}
+
+/* A corner of the viewport. A dialog that is not modal is not in the top layer,
+   so it needs a z-index to stay above positioned content. */
+.banner > dialog {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  margin: 0;
+  z-index: 1;
+}
+
+.banner > dialog > * { margin: 1.25rem; }
+
+/* A band across the top. The system colours swapped, so it inverts with the theme. */
+.banner h2 {
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  background: CanvasText;
+  color: Canvas;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+```
+
+```js demo
+const dialog = document.getElementById('cookies');
+
+// The answer is the value of the button that closed the dialog.
+dialog.addEventListener('close', () => {
+  document.querySelector('output').value = dialog.returnValue;
+});
+
+// show(), not a #cookies link or command="show-modal": those open a modal.
+document.querySelector('.change').addEventListener('click', () => dialog.show());
+```
+
+Three rules for a dialog in the page:
+
+- **On page load, open it with the `open` attribute, not `show()`.** `show()` moves focus
+  into the dialog. The first focus of the page then lands on *Accept*, and <kbd>Enter</kbd>
+  answers a question that the reader did not read. The attribute shows the dialog and does
+  not move focus.
+- **To open it again, call `show()`.** A `#cookies` link and `command="show-modal"` open a
+  modal, with a backdrop and a scroll lock. To keep a link, cancel its click with
+  `preventDefault()` and call `dialog.show()`. A link from a different page still opens a
+  modal, because there is no click to cancel.
+- **Keep focus out from under it.** A fixed box covers the page below it, and Tab can move
+  focus there. Give the root a scroll padding at least as tall as the dialog. The browser
+  then scrolls a focused element clear of it
+  ([WCAG 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html),
+  technique [C43](https://www.w3.org/WAI/WCAG22/Techniques/css/C43)).
+
+  ```css
+  html:has(.banner > dialog[open]) { scroll-padding-block-end: 12rem; }
+  ```
+
+`closedby="none"` gives the banner no cross, so the reader closes it only with an answer.
+[What closes it](#what-closes-it) has the three values.
+
 ## Video and lightboxes
 
 There is no video option, no lightbox mode and no player integration. A modal holds markup,
@@ -679,6 +774,7 @@ to two seconds, so a transition that stalls can never leave a modal that cannot 
 | Wanted                                          | Element                                                       |
 | ----------------------------------------------- | ------------------------------------------------------------- |
 | a window that takes over the page until it is answered | this                                                    |
+| a question that waits in a corner while the page stays usable | this, [in the page](#in-the-page-not-over-it) |
 | a panel that shows and hides in place          | [`<disclosure-elemental>`](disclosure.html)                    |
 | a drawer that is a panel at one breakpoint and a sheet at another | [`<disclosure-elemental media>`](disclosure.html) |
 | a list of actions hanging off a button          | [`<menu-elemental>`](menu.html)                                |
