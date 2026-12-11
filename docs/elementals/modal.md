@@ -657,6 +657,23 @@ still shows the empty gutter. That is the trade — a strip that is always there
 layout that moves — and if you would rather have neither, `html { scrollbar-gutter: auto }`
 in your own stylesheet puts the jump back.
 
+The gutter also stays bright while a modal is open. The backdrop stops at the edge of the
+gutter, and the only paint that gets into the gutter is the canvas color. A wider backdrop
+or a background image does not get in (measured in Chromium 151). The element cannot know
+the color of your page, so it does not paint the gutter. If your page has one background
+color, give the canvas that color as the backdrop dims it, while a modal is open:
+
+```css
+/* A white page under the default backdrop, rgb(0 0 0 / 50%) */
+html:has(modal-elemental > dialog[data-depth]) {
+  background-color: rgb(127 127 127);
+}
+```
+
+Use this only when `<body>` paints its own background and fills the window. When `<html>`
+has a color, the browser stops using the background of `<body>` for the canvas, and any
+part of the canvas under the backdrop gets dimmed two times.
+
 Two things worth knowing. Safari before 18.2 does not implement the property and shifts as
 it always did; its scrollbars overlay the content by default, so there is usually nothing
 there to shift. And a `<modal-elemental>` **appended to the page later** brings the gutter
