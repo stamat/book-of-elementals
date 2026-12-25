@@ -230,7 +230,7 @@ The APG's table, including the rows it marks optional:
 | ----------------------------------- | ----------------------------------------------------------- |
 | <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> | Moves through the bar, and into and through an open panel  |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Toggles a trigger, or follows a link                        |
-| <kbd>Escape</kbd>                   | Closes the panel focus is in, focus back on its trigger      |
+| <kbd>Escape</kbd>                   | Closes the panel focus is in, focus back on its trigger — and an open drawer from anywhere on the bar, its button included |
 | <kbd>Down</kbd> / <kbd>Right</kbd>  | Next item — or, on a trigger already open, the first item of its panel |
 | <kbd>Up</kbd> / <kbd>Left</kbd>     | Previous item                                               |
 | <kbd>Home</kbd> / <kbd>End</kbd>    | First / last item                                           |

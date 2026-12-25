@@ -715,7 +715,9 @@ export class NavbarElemental extends ElementBase {
     if (!control) return;
 
     if (e.key === 'Escape') {
-      const list = control.closest('ul, menu');
+      // The drawer's button, a logo and a call to action are on the bar and in no list, and an
+      // open drawer is still the thing Escape is about.
+      const list = control.closest('ul, menu') || (this.open && this.row);
       if (!list) return;
       e.preventDefault();
       this.closeBranch(list);
