@@ -19,6 +19,8 @@ to the docs page and the commit, not here.
 
 ## [Unreleased]
 
+## [3.5.6] - 2026-12-25
+
 ### Fixed
 
 - **`<navbar-elemental>` closes its open drawer on <kbd>Escape</kbd> from anywhere on the bar.** It closed only from a link inside the drawer, so the key did nothing on the button that had just opened it; focus goes to that button.
